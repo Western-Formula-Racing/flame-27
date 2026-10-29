@@ -24,11 +24,10 @@ void coreTask (void *pvParameters){
 
   TickType_t past_elapsed[5] = {0};
   uint8_t elapsed_idx = 0;
-  uint16_t dccMask[1] = {0x1};
-  ADBMSStartDischarge(dccMask);
+
   while(1){
     // Task Code
-    cyclesSinceFTTI++;
+    //cyclesSinceFTTI++;
     ////////////////////// ADBMS Tasks ///////////////////////////
     // read all aux ADCs for thermistor readings
     ADBMSCommand(ADAX(0,0,0));
@@ -59,9 +58,12 @@ void coreTask (void *pvParameters){
       // normal measurement cycle
       ADBMSReadVoltages(localData.ADBMS_cellVoltages);
       ADBMSReadFilteredVoltages(localData.ADBMS_filteredCellVoltages);
+      ADBMSReadSVoltages(localData.ADBMS_sCellVoltages);
       ADBMSReadStat(&localData.ADBMS_STAT);
       // read aux adc data and convert to data structure:
       ADBMSReadAux(localData.ADBMS_temps, localData.ADBMS_VMV, localData.ADBMS_moduleVoltage);
+      // read current BMS configuration
+      ADBMSGetBMSConfig(localData.ADBMS_config);
       break;
     }
     ////////////////////// Motherboard Tasks ///////////////////////////
@@ -90,12 +92,16 @@ void coreTask (void *pvParameters){
         elapsed = past_elapsed[i];
       }
     }
-
     // reset WDT
     esp_task_wdt_reset();
     // 10ms nominal period
     const TickType_t period = pdMS_TO_TICKS(10);
-    vTaskDelayUntil(&last_wake, period);
+    // returns pdFALSE if the deadline was already missed, in which case it doesn't block.
+    // force a 1 tick yield so IDLE1 can run and feed the task WDT
+    if(xTaskDelayUntil(&last_wake, period) == pdFALSE){
+      vTaskDelay(1);
+      last_wake = xTaskGetTickCount();  // resync, otherwise it keeps trying to catch up
+    }
   }
 }
 

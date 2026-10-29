@@ -162,6 +162,7 @@ void ADBMSGetBMSConfig(BMSConfig_t config[NUM_MODULES]);
 pec_t ADBMSReadSerialIDs();
 void ADBMSReadFilteredVoltages(float cellVoltages[][CELLS_PER_MODULE]);
 void ADBMSReadVoltages(float cellVoltages[][CELLS_PER_MODULE]);
+void ADBMSReadSVoltages(float cellVoltages[][CELLS_PER_MODULE]);
 void ADBMSReadAux(float ADCResults[NUM_MODULES][THERMISTORS_PER_MODULE], float VMV[NUM_MODULES],float VPV[NUM_MODULES]);
 void ADBMSReadStat(ADBMS_Status_t* status);
 void ADBMSClearAllFaults();

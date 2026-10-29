@@ -236,9 +236,6 @@ void ADBMSGetBMSConfig(BMSConfig_t config[NUM_MODULES]){
     config[i].dcto =     (unsigned int)(regB_data[i][3] & 0x3F);
     config[i].dcc =      (unsigned int)(regB_data[i][5]<<8 | regB_data[i][4]);
   }
-  for(int i = 0; i < NUM_MODULES; i++){
-    ESP_LOGI(TAG,"BMS Config:\n->REFON: %d\n->CTH: %X\n->FLAG_D: %x\n->SOAKON: %d\n->OWRNG: %d\n->OWA: %X\n->GPO: %X\n->SNAP_ST: %d\n->MUTE_ST: %d\n->COMM_BK: %d\n->FC: %d\n->VUV: %X | %.4f\n->VOV: %X | %.4f\n->DTMEN: %d\n->DTRNG: %d\n->DCTO %d minutes\n->DCC: %X" ,config[i].refon,config[i].cth,config[i].flag_d,config[i].soakon, config[i].owrng, config[i].owa, config[i].gpo, config[i].snap_st, config[i].mute_st, config[i].comm_bk, config[i].fc,config[i].vuv, (float)((config[i].vuv*16*0.00015)+1.5),config[i].vov,(float)((config[i].vov*16*0.00015f)+1.5),config[i].dtmen,config[i].dtrng,config[i].dtrng ? config[i].dcto*16 : config[i].dcto*1, config[i].dcc);
-  }
 }
 
 // Read chain of Serial IDs
@@ -300,6 +297,29 @@ void ADBMSReadVoltages(float cellVoltages[][CELLS_PER_MODULE]){
   ADBMSBroadcastRead(RDCVD,(uint8_t(*)[6])intVoltages[3]);
   ADBMSBroadcastRead(RDCVE,(uint8_t(*)[6])intVoltages[4]);
   ADBMSBroadcastRead(RDCVF,(uint8_t(*)[6])intVoltages[5]);
+
+  // Each register contains 3 cell voltages, in order across the module.
+  for (int reg = 0; reg < 6; reg++) {
+    for (int module = 0; module < NUM_MODULES; module++) {
+      for (int cell = 0; cell < 3; cell++) {
+        int cellIndex = (reg * 3) + cell;
+        if (cellIndex < CELLS_PER_MODULE) {
+          cellVoltages[module][cellIndex] = REG_TO_V(intVoltages[reg][module][cell]);
+        }
+      }
+    }
+  }
+}
+
+// Read S-ADC cell voltages, assuming output float array is in format [module][cell]
+void ADBMSReadSVoltages(float cellVoltages[][CELLS_PER_MODULE]){
+  int16_t intVoltages[6][NUM_MODULES][3];
+  ADBMSBroadcastRead(RDSVA,(uint8_t(*)[6])intVoltages[0]);
+  ADBMSBroadcastRead(RDSVB,(uint8_t(*)[6])intVoltages[1]);
+  ADBMSBroadcastRead(RDSVC,(uint8_t(*)[6])intVoltages[2]);
+  ADBMSBroadcastRead(RDSVD,(uint8_t(*)[6])intVoltages[3]);
+  ADBMSBroadcastRead(RDSVE,(uint8_t(*)[6])intVoltages[4]);
+  ADBMSBroadcastRead(RDSVF,(uint8_t(*)[6])intVoltages[5]);
 
   // Each register contains 3 cell voltages, in order across the module.
   for (int reg = 0; reg < 6; reg++) {

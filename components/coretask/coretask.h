@@ -6,10 +6,12 @@
 typedef struct{
   float    ADBMS_cellVoltages[NUM_MODULES][CELLS_PER_MODULE];  // cell voltages
   float    ADBMS_filteredCellVoltages[NUM_MODULES][CELLS_PER_MODULE];  // filtered cell voltages
+  float    ADBMS_sCellVoltages[NUM_MODULES][CELLS_PER_MODULE];  // S-ADC cell voltages
   float    ADBMS_temps[NUM_MODULES][THERMISTORS_PER_MODULE];
   float    ADBMS_moduleVoltage[NUM_MODULES];
   float    ADBMS_VMV[NUM_MODULES];
   ADBMS_Status_t ADBMS_STAT;
+  BMSConfig_t ADBMS_config[NUM_MODULES];
 
   //Balancing Data
   float maxCellVoltage[NUM_MODULES];

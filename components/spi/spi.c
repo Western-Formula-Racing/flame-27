@@ -1,13 +1,13 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "config.h"
-#include "isospi.h"
+#include "spi.h"
 #include "esp_log.h"
 #include "driver/gpio.h"
 
-static const char* TAG = "isospi";
+static const char* TAG = "spi";
 
-spi_device_handle_t spi_cs1, spi_cs2;
+static spi_device_handle_t isospi_handle, adc_handle, microsd_handle;
 
 void SPI_Setup(){
   esp_err_t err;
@@ -31,7 +31,7 @@ void SPI_Setup(){
   err = spi_bus_initialize (SPI2_HOST, &bus_conf, SPI_DMA_CH_AUTO);
   if (err != ESP_OK) ESP_LOGE (TAG, "Failed to Initialise SPI");
 
-  spi_device_interface_config_t devcfg_cs1 = { 
+  spi_device_interface_config_t isospi_cfg = {
     .mode = 0,
     .clock_speed_hz = 1 * 1000 * 1000, // 1MHz
     .spics_io_num = ISOSPI_CS,
@@ -39,8 +39,14 @@ void SPI_Setup(){
     .queue_size = 7,
   };
 
-  ESP_ERROR_CHECK(spi_bus_add_device (SPI2_HOST, &devcfg_cs1, &spi_cs1));
-  ESP_LOGI(TAG, "CS1 flags = 0x%08x", ((unsigned)devcfg_cs1.flags));
+  ESP_ERROR_CHECK(spi_bus_add_device (SPI2_HOST, &isospi_cfg, &isospi_handle));
+  spi_device_interface_config_t adc_cfg = {
+    .mode = 0,
+    .clock_speed_hz = 1 * 1000 * 1000, // 1MHz
+    .spics_io_num = ISOSPI_CS,
+    .flags = 0,
+    .queue_size = 7,
+  };
 
   ESP_LOGI(TAG, "SPI Sender and Receiver are Initilialised");
 }

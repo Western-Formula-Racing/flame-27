@@ -13,9 +13,8 @@
 
 static const char* TAG = "logger";
 
-void sendSDCard(const Data_t* data){
-  
-}
+uint16_t logMask = 0xFF;      // log all by default
+uint16_t logModules = 0xFF;   // set bit to 0 to ignore module
 
 void sendTeleplot(const Data_t* data, const error_t* errors){
   // format all data in a big block then send it all at once
@@ -26,40 +25,62 @@ void sendTeleplot(const Data_t* data, const error_t* errors){
 
   for(int i=0; i<NUM_MODULES; i++){
     //raw cell voltages
+    if(logMask & (1 << LOG_VOLTAGES))
     for(int j=0; j<CELLS_PER_MODULE; j++){
       offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">v[%d][%d], M%dCV:%.4f\n",i,j,i,data->ADBMS_cellVoltages[i][j]);
     }
     //filtered cell voltages
+    if(logMask & (1 << LOG_FILTERED_VOLTAGES))
     for(int j=0; j<CELLS_PER_MODULE; j++){
       offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">fv[%d][%d], M%dFCV:%.4f\n",i,j,i,data->ADBMS_filteredCellVoltages[i][j]);
     }
+    //S-ADC cell voltages
+    if(logMask & (1 << LOG_S_VOLTAGES))
+    for(int j=0; j<CELLS_PER_MODULE; j++){
+      offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">sv[%d][%d], M%dSCV:%.4f\n",i,j,i,data->ADBMS_sCellVoltages[i][j]);
+    }
     //cell temps
+    if(logMask & (1 << LOG_TEMPS))
     for(int j=0; j<THERMISTORS_PER_MODULE; j++){
       offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">t[%d][%d], M%dT:%.4f\n",i,j,i,data->ADBMS_temps[i][j]);
     }
   }
+  if(logMask & (1 << LOG_MODULE_VOLTAGE))
   for(int i=0; i<NUM_MODULES; i++){
     //overall module voltage
     offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">vpv[%d], M%dV:%.4f\n",i,i,data->ADBMS_moduleVoltage[i]);
   }
-
+  
   // ground reference
-  offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">Module Ground Reference:");
-  for(int i=0; i<NUM_MODULES; i++){
-    offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "vmv[%d]:%.4f,",i,data->ADBMS_VMV[i]);
+  if(logMask & (1 << LOG_VMV)){
+    offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">Module Ground Reference:");
+    for(int i=0; i<NUM_MODULES; i++){
+      offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "vmv[%d]:%.4f,",i,data->ADBMS_VMV[i]);
+    }
+    offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "|t,np\n");
   }
-  offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "|t,np\n");
   // internal temps
+  if(logMask & (1 << LOG_ITMP))
   for(int i=0; i<NUM_MODULES; i++){
     offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">itmp[%d], M%dITMP:%.4f\n",i,i,data->ADBMS_STAT.itmp[i]);
   }
   // balance states
-  offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">Cells Actively Balancing:");
+  if(logMask & (1<<LOG_DCC)){
+    offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">Cells Actively Balancing:");
+    for(int i=0; i<NUM_MODULES; i++){
+      offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "M[%d]:",i);
+      for(int b=CELLS_PER_MODULE-1; b>=0; b--){
+        offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "%d",(data->ADBMS_config[i].dcc >> b) & 1);
+      }
+    }
+    offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "|t,np\n");
+  }
+  // UV/OV/CSFLT cell masks per module, hex
+  offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">Errors:");
   for(int i=0; i<NUM_MODULES; i++){
-    offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "M[%d]:%X",i,data->dccMask[i]);
+    offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "M%d UV:%03X OV:%03X CS:%02X ",i,errors->ADBMS_uvCellMask[i],errors->ADBMS_ovCellMask[i],errors->ADBMS_csFltMask[i]);
   }
   offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "|t,np\n");
-  // errors
 
   if (offset > 0 && offset < sizeof(json_buf)) {
     usb_serial_jtag_write_bytes(json_buf, offset, pdMS_TO_TICKS(10));

@@ -4,5 +4,19 @@
 #include "freertos/task.h"
 #include "coretask.h"
 
+typedef enum {
+  LOG_VOLTAGES,
+  LOG_FILTERED_VOLTAGES,
+  LOG_TEMPS,
+  LOG_MODULE_VOLTAGE,
+  LOG_VMV,
+  LOG_ITMP,
+  LOG_DCC,
+  LOG_S_VOLTAGES,
+  LOG_MAX
+}logFields_e;
+
+
+
 void logTask(void *pvParameters);
 void startLoggerTask();
