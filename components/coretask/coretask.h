@@ -11,7 +11,15 @@ typedef enum {
   OW_RESTORE_CONT,
 } owState_e;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void coreTask (void *pvParameters);
 void startCoreTask();
 
 bool copyMeasureData(Data_t* out_data, TickType_t wait_ticks);
+
+#ifdef __cplusplus
+}
+#endif
