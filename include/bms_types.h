@@ -36,7 +36,6 @@ typedef enum {
 } state_e;
 
 typedef enum {
-  // "loud" errors, throw fault
   ERR_ADBMS_UV,
   ERR_ADBMS_OV,
   ERR_ADBMS_CSFLT,
@@ -47,22 +46,8 @@ typedef enum {
   ERR_CANTIMEOUT,
   ERR_PRECHARGE_TIMEOUT,
   ERR_PRECHARGE_FAIL,
-  ERR_LOUD_COUNT,
-  // "quiet" errors, don't fault but log in error mask
-  ERR_ADBMS_VAOV,
-  ERR_ADBMS_VAUV,
-  ERR_ADBMS_VDOV,
-  ERR_ADBMS_VDUV,
-  ERR_ADBMS_CMED,
-  ERR_ADBMS_SMED,
-  ERR_ADBMS_VDE,
-  ERR_ADBMS_VDEL,
-  ERR_ADBMS_SPIFLT,
-  ERR_ADBMS_THSD,
+  ERR_THERM_OPEN
 } error_e;
-
-// bits set in errors_t.flags for every "loud" error
-#define ERR_LOUD_MASK ((1u << ERR_LOUD_COUNT) - 1u)
 
 typedef struct{
   uint32_t flags;
@@ -71,6 +56,7 @@ typedef struct{
   uint8_t ADBMS_csFltMask[NUM_MODULES];   // mask that stores errored ADC mismatch Cells (open-wire indicator)
   uint16_t overvoltCellMask[NUM_MODULES];
   uint16_t undervoltCellMask[NUM_MODULES];
+  uint16_t thermOpenMask[NUM_MODULES];    // mask of thermistors that read as open circuit
   float moduleDelta[NUM_MODULES];
   float packDelta;
 } errors_t;

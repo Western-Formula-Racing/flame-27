@@ -9,6 +9,11 @@
 #define UNDERVOLT_THRESHOLD 2.7
 #define OVERVOLT_THRESHOLD 4.2
 
+// A thermistor reading above this (or NaN) is treated as an open connection: the divider pulls the
+// aux input up toward the reference. Same units as ADBMS_temps, which is currently still raw volts
+// (V_TO_DEGC is a placeholder). Revisit once a real temperature conversion is in place.
+#define THERM_OPEN_THRESHOLD 2.9f
+
 #define MAX_PEC_RETRY 10
 #define PRECHARGE_TIMEOUT_MS 5000
 

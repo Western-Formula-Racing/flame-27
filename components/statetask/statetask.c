@@ -9,6 +9,7 @@
 static state_e currentState;
 static state_e lastState;
 static Data_t stateData;
+static errors_t stateErrors;
 
 void stateTask (void *pvParameters){
   currentState = STATE_IDLE;
@@ -17,6 +18,14 @@ void stateTask (void *pvParameters){
   while(1){
     // copy data from coretask
     copyMeasureData(&stateData,pdMS_TO_TICKS(50));
+    // perform error check on state data
+    ADBMSErrorCheck(&stateData);
+    getErrors(&stateErrors);
+    if(stateErrors.flags>0 && currentState != STATE_FAULT){
+      lastState = currentState;
+      currentState = STATE_FAULT;
+    }
+
     switch(currentState){
       case(STATE_IDLE):
       // repeatedly check for safety loop close
@@ -72,7 +81,6 @@ state_e getCurrentState(){
 }
 
 void startStateTask(){
-  // create data mutex before starting task
   xTaskCreatePinnedToCore(
     stateTask,
     "stateTask",

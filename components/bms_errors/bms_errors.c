@@ -1,7 +1,9 @@
 #include <string.h>
+#include <math.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "bms_errors.h"
+#include "ADBMS6830.h"
 
 static errors_t Errors;
 static SemaphoreHandle_t errorMutex = NULL;
@@ -33,7 +35,6 @@ void clearAllErrors(void){
 
 void ADBMSErrorCheck(const Data_t* data){
   // go through all possible errors, trigger the right flags, add relevant info to the "description"
-  // "loud" errors in errors_t should never be unset in normal operation without a power cycle
   if(!data || !(errorMutex && xSemaphoreTake(errorMutex, pdMS_TO_TICKS(5)) == pdTRUE)) return;
   errors_t* errors = &Errors;
   uint8_t isError;
@@ -70,6 +71,15 @@ void ADBMSErrorCheck(const Data_t* data){
         errors->undervoltCellMask[i] |= (1 << j);
       }
     }
+    // check for open thermistor connections
+    for(int j=0; j<THERMISTORS_PER_MODULE; j++){
+      float t = data->ADBMS_temps[i][j];
+      if(isnan(t) || t > THERM_OPEN_THRESHOLD){
+        errors->flags |= 1u << ERR_THERM_OPEN;
+        errors->thermOpenMask[i] |= (1 << j);
+      }
+    }
   }
   xSemaphoreGive(errorMutex);
+  ADBMSClearAllFaults();
 }

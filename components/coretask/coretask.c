@@ -76,9 +76,6 @@ void coreTask (void *pvParameters){
       ADBMSGetBMSConfig(localData.ADBMS_config);
       break;
       }
-      // get ADBMS errors, then clear flags
-      ADBMSErrorCheck(&localData);
-      ADBMSClearAllFaults();
     }
     ////////////////////// Motherboard Tasks ///////////////////////////
     // read relay states
