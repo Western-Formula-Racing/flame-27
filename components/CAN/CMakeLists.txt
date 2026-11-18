@@ -1,4 +1,4 @@
-idf_component_register( SRCS "coretask.c" 
+idf_component_register( SRCS "can.cpp" 
                         INCLUDE_DIRS "." "../../include" 
-                        REQUIRES CANModule
+                        REQUIRES CANModule gpio
 )

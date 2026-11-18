@@ -29,7 +29,7 @@ build.mkdir(exist_ok=True)
 # if old build files exist, move them to archive
 archive = Path("archive")
 archive.mkdir(exist_ok=True)
-if (build / "build_id").exists:
+if (build / "build_id.txt").exists:
     old_build_id = (build / "build_id.txt").read_text()
     old_build_id = old_build_id.strip('\n')
     dest = archive / old_build_id

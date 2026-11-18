@@ -9,7 +9,7 @@ static SemaphoreHandle_t gpioMutex = NULL;
 
 const gpioInfo_t gpioInfo[GPIO_MAX] = {
   [GPIO_BSPD]    = { PIN_BSPD_RELAY,      GPIO_DIR_IN,  "BSPD"    },
-  [GPIO_CHARGE]  = { PIN_CHARGE_EN,       GPIO_DIR_OUT, "CHARGE"  },
+  [GPIO_CHARGE]  = { PIN_CHARGE_EN,       GPIO_DIR_IN, "CHARGE"  },
   [GPIO_AMS]     = { PIN_AMS_RELAY,       GPIO_DIR_OUT, "AMS"     },
   [GPIO_LATCH]   = { PIN_LATCH_RELAY,     GPIO_DIR_IN,  "LATCH"   },
   [GPIO_HVACT]   = { PIN_HV_ACTIVE_RELAY, GPIO_DIR_IN,  "HVACT"   },
@@ -34,10 +34,10 @@ void GPIO_Setup(void) {
   uint64_t inMask = 0;
   for (int i = 0; i < GPIO_MAX; i++) {
     if (gpioInfo[i].dir == GPIO_DIR_OUT) {
-      gpio_set_level(gpioInfo[i].pinIndex, 0); // latch LOW before enabling the driver so nothing glitches on at boot
-      outMask |= 1ULL << gpioInfo[i].pinIndex;
+      gpio_set_level(gpioInfo[i].pin, 0); // latch LOW before enabling the driver so nothing glitches on at boot
+      outMask |= 1ULL << gpioInfo[i].pin;
     } else {
-      inMask |= 1ULL << gpioInfo[i].pinIndex;
+      inMask |= 1ULL << gpioInfo[i].pin;
     }
   }
 
@@ -71,6 +71,9 @@ void GPIO_Setup(void) {
     .intr_type = GPIO_INTR_DISABLE,
   };
   ESP_ERROR_CHECK(gpio_config(&csConf));
+
+  // set pull-up resistor on charge switch
+  gpio_set_pull_mode(PIN_CHARGE_EN, GPIO_PULLUP_ONLY);
 }
 
 bool readModeSelect(void){
@@ -88,7 +91,7 @@ bool readModeSelect(void){
 }
 
 bool getPinState(uint8_t pin, bool* status){
-  if(xSemaphoreTake(gpioMutex,pdMS_TO_TICKS(10))){
+  if(xSemaphoreTake(gpioMutex,pdMS_TO_TICKS(1))){
     *status = (bool)gpio_get_level(pin);
     xSemaphoreGive(gpioMutex);
     return true;
@@ -98,7 +101,7 @@ bool getPinState(uint8_t pin, bool* status){
 }
 
 bool setPinState(uint8_t pin, bool new_status){
-  if(xSemaphoreTake(gpioMutex,pdMS_TO_TICKS(10))){
+  if(xSemaphoreTake(gpioMutex,pdMS_TO_TICKS(1))){
     if (gpio_set_level(pin, new_status) == ESP_OK){
       xSemaphoreGive(gpioMutex);
       return true;

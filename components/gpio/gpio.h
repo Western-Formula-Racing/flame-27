@@ -25,7 +25,7 @@ typedef enum {
 
 // Struct to hold information about each GPIO, doesn't change in runtime.
 typedef struct {
-  uint8_t pinIndex;
+  uint8_t pin;
   gpioDir_e dir;
   const char* pinName;
 } gpioInfo_t;

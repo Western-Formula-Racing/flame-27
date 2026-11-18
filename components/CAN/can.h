@@ -1,7 +1,11 @@
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
+#pragma once
 
-#include "can/WFRCanModule.hpp"
+#include <stdint.h>
+#include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 typedef struct {
   uint32_t dropped;
@@ -11,5 +15,8 @@ typedef struct {
 } canStatus_t;
 
 
-bool initCan(void);
-canStatus_t getCanStatus();
+bool initCAN(void);
+
+#ifdef __cplusplus
+}
+#endif

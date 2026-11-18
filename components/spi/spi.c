@@ -62,7 +62,7 @@ void wake_tone(spi_device_handle_t dev){
   for (int i = 0; i < 8; i++)
 	{
     if(dev==NULL){
-      spi_device_polling_transmit (spi_cs1, &wake);
+      spi_device_polling_transmit (isospi_handle, &wake);
     } else{
       spi_device_polling_transmit (dev, &wake);
     }
@@ -72,7 +72,7 @@ void wake_tone(spi_device_handle_t dev){
 
 void isospi_tx(uint8_t* txData, size_t txlength, spi_device_handle_t device, bool waketone){
   if(device==NULL){
-    device = spi_cs1;
+    device = isospi_handle;
   }
   //TX Command
   spi_transaction_t t_tx = {
@@ -96,13 +96,13 @@ void isospi_tx(uint8_t* txData, size_t txlength, spi_device_handle_t device, boo
     ESP_LOGE(TAG, "SPI Error");
   }
 
-  spi_device_release_bus(device); 
+  spi_device_release_bus(device);
 }
 
 void isospi_tx_rx(uint8_t* txData, size_t txlength, uint8_t* rxData, size_t rxlength, spi_device_handle_t device){
 
   if(device==NULL){
-    device = spi_cs1;
+    device = isospi_handle;
   }
   esp_err_t err;
   

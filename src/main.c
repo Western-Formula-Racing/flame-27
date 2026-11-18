@@ -6,8 +6,9 @@
 #include "driver/spi_master.h"
 #include "driver/usb_serial_jtag.h"
 #include "driver/gpio.h"
-
-#include "isospi.h"
+#include "spi.h"
+#include "can.h"
+#include "bms_errors.h"
 #include "coretask.h"
 #include "statetask.h"
 #include "ADBMS6830.h"
@@ -42,21 +43,25 @@ void app_main() {
   I2C_Setup();
   ESP_LOGI(TAG, "Init ADBMS");
   // init all ADBMS Devices with default config
-  //ADBMSInit();
+  if(ADBMS_CONNECTED) ADBMSInit();
+  // errors must exist before any task raises or reads them
+  initErrors();
   // start measurement task
-  //startCoreTask();
+  startCoreTask();
   // start State task
-  
-  // start CAN TX task
-  
+  // start CAN
+  initCAN();
   //start logging task
   startLoggerTask();
-  
   ESP_LOGI(TAG, "Setup Complete!");
   setPinState(PIN_RED_LED,false);
+  for(int i=1;i<11;i++)
+  setFanSpeed(i,128);
   while (1) {
+    setPinState(PIN_AMS_OK,true);
     setPinState(PIN_GREEN_LED,true);
     vTaskDelay(pdMS_TO_TICKS(900));
+    setPinState(PIN_AMS_OK,false);
     setPinState(PIN_GREEN_LED,false);
     vTaskDelay(pdMS_TO_TICKS(100));
   }

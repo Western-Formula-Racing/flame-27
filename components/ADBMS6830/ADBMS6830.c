@@ -1,6 +1,6 @@
 #include "ADBMS6830.h"
 #include "esp_log.h"
-#include "isospi.h"
+#include "spi.h"
 
 static const char *TAG = "ADBMS6830";
 

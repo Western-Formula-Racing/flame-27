@@ -13,6 +13,7 @@ typedef enum {
   LOG_ITMP,
   LOG_DCC,
   LOG_S_VOLTAGES,
+  LOG_GPIO,
   LOG_MAX
 }logFields_e;
 

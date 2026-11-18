@@ -1,6 +1,9 @@
 #include "can.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "config.h"
 #include "esp_log.h"
+#include "can/WFRCanModule.hpp"
 
 CanStack gCanStack;
 static const char* TAG = "can";
@@ -22,6 +25,18 @@ void canTxTask(void* pvParameters){
 
     if (count%10){
       // every 100ms
+      MOBOM1V1Message m1v1 = {
+        .m1Cell1 = 1,
+        .m1Cell2 = 2,
+        .m1Cell3 = 3,
+        .m1Cell4 = 4,
+      };
+      // Send it — encoding and frame construction happen internally
+      CanError err = gCanStack.can().send(m1v1);
+
+      if (err != CanError::Ok) {
+          ESP_LOGE("CAN", "Send failed: %d", static_cast<int>(err));
+      }
     }
     if(count >= 100){
       //every 1s
@@ -37,11 +52,11 @@ void canTxTask(void* pvParameters){
 bool initCAN(){
   CanStackConfig canCfg;
   canCfg.platform = CanPlatform::EspTwai;
-  canCfg.module = CanModule::MODULE_BMS;
+  canCfg.module = CanModule::MODULE_MOBO;
   canCfg.txPin = PIN_CANTX;
   canCfg.rxPin = PIN_CANRX;
   canCfg.bitrate = 500 * 1000;
-  canCfg.rxQueueDepth - 32;
+  canCfg.rxQueueDepth = 32;
 
   gCanStack = CanStack::create(canCfg);
 
@@ -54,14 +69,10 @@ bool initCAN(){
     return false;
   }
   // create can RX Task:
+  ESP_LOGI(TAG,"Creating RX Task...");
   xTaskCreate(canRxTask, "can_rx", 4096, nullptr, 5, nullptr);
   // create can TX Task:
+  ESP_LOGI(TAG,"Creating TX Task...");
   xTaskCreate(canTxTask, "can_tx", 4096, nullptr, 5, nullptr);
   return true;
-}
-
-canStatus_t getCanStatus(){
-  canStatus_t status;
-  auto& driver = static_cast<TwaiDriver&>(gCanStack.driver());
-
 }

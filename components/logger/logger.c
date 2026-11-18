@@ -9,14 +9,15 @@
 
 #include "logger.h"
 #include "coretask.h"
+#include "bms_errors.h"
 #include "config.h"
 
 static const char* TAG = "logger";
 
-uint16_t logMask = 0xFF;      // log all by default
+uint16_t logMask = (1 << LOG_GPIO);
 uint16_t logModules = 0xFF;   // set bit to 0 to ignore module
 
-void sendTeleplot(const Data_t* data, const error_t* errors){
+void sendTeleplot(const Data_t* data, const errors_t* errors){
   // format all data in a big block then send it all at once
   //teleplot telemetry format: >[name]:[optional timestamp]:[value]§[unit]|[flags]
   //flags include xy for xy plots, t for text, np to disable auto plot
@@ -82,6 +83,11 @@ void sendTeleplot(const Data_t* data, const error_t* errors){
   }
   offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, "|t,np\n");
 
+  if(logMask & (1<<LOG_GPIO))
+  for(int i=0;i<GPIO_MAX;i++){
+    offset += snprintf(json_buf + offset, sizeof(json_buf) - offset, ">%s:%d\n",gpioInfo[i].pinName,data->gpioStates[i]);
+  }
+
   if (offset > 0 && offset < sizeof(json_buf)) {
     usb_serial_jtag_write_bytes(json_buf, offset, pdMS_TO_TICKS(10));
   } else{
@@ -106,8 +112,9 @@ void logTask(void *pvParameters){
     if(logCounter % 10 == 0){
       // Every 100ms
       copyMeasureData(&loggerData,pdMS_TO_TICKS(10));
-      const error_t* errors = getErrors();
-      sendTeleplot(&loggerData, errors);
+      errors_t errors;
+      getErrors(&errors);
+      sendTeleplot(&loggerData, &errors);
     }
     if(logCounter % 100 == 0){
       // Every 1s

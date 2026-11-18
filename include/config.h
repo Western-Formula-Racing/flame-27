@@ -1,6 +1,8 @@
 #pragma once
 #include "driver/gpio.h"
 
+#define ADBMS_CONNECTED 0
+
 #define FTTI 500 // Fault Tolerant Time Interval in milliseconds
 #define CORETASK_PERIOD_MS 10
 #define BALANCE_THRESHOLD_V 0.01f // Voltage threshold for balancing, in volts
@@ -8,6 +10,7 @@
 #define OVERVOLT_THRESHOLD 4.2
 
 #define MAX_PEC_RETRY 10
+#define PRECHARGE_TIMEOUT_MS 5000
 
 #define NUM_MODULES 1
 #define CELLS_PER_MODULE 16
