@@ -2,5 +2,5 @@
 #include "bms_types.h"
 
 void stateTask (void *pvParameters);
-void startStatetask();
+void startStateTask();
 state_e getCurrentState();

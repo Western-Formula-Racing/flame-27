@@ -31,7 +31,7 @@ void app_main() {
   esp_log_level_set("Main", ESP_LOG_DEBUG);
   esp_log_level_set("coretask", ESP_LOG_DEBUG);
   esp_log_level_set("ADBMS6830", ESP_LOG_DEBUG);
-  
+
   // Hardware Initialization
   ESP_LOGI(TAG, "GPIO Setup...");
   GPIO_Setup();
@@ -49,14 +49,13 @@ void app_main() {
   // start measurement task
   startCoreTask();
   // start State task
+  startStateTask();
   // start CAN
   initCAN();
   //start logging task
   startLoggerTask();
   ESP_LOGI(TAG, "Setup Complete!");
   setPinState(PIN_RED_LED,false);
-  for(int i=1;i<11;i++)
-  setFanSpeed(i,128);
   while (1) {
     setPinState(PIN_AMS_OK,true);
     setPinState(PIN_GREEN_LED,true);
