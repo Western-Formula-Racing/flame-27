@@ -58,7 +58,7 @@ void coreTask (void *pvParameters){
   esp_task_wdt_add(NULL);  // add task to watchdog timer, NULL = current task
   TickType_t past_elapsed[5] = {0};
   uint8_t elapsed_idx = 0;
-
+  uint8_t slowSlot = 0;
   // start ADCV continuous reading
   ADBMSCommand(ADCV(1,1,0,0,0));
   while(1){
@@ -70,15 +70,17 @@ void coreTask (void *pvParameters){
       if(owState != OW_IDLE){
         stepOWCheck();
       } else{
-        // normal measurement cycle
-        ADBMSReadVoltages(localData.ADBMS_cellVoltages);
+        // every cycle
         ADBMSReadFilteredVoltages(localData.ADBMS_filteredCellVoltages);
-        ADBMSReadSVoltages(localData.ADBMS_sCellVoltages);
         ADBMSReadStat(&localData.ADBMS_STAT);
-        // read aux adc data and convert to data structure:
-        ADBMSReadAux(localData.ADBMS_temps, localData.ADBMS_VMV, localData.ADBMS_moduleVoltage);
-        // read current BMS configuration
-        ADBMSGetBMSConfig(localData.ADBMS_config);
+        //slow slot
+        switch(slowSlot){
+          case 1: ADBMSReadAux(localData.ADBMS_temps, localData.ADBMS_VMV, localData.ADBMS_moduleVoltage); break;
+          case 2: ADBMSReadVoltages(localData.ADBMS_cellVoltages); break;
+          case 3: ADBMSReadSVoltages(localData.ADBMS_sCellVoltages); break;
+          case 4: ADBMSGetBMSConfig(localData.ADBMS_config); break;
+        }
+        slowSlot = (slowSlot + 1) % 5;
       }
     }
     ////////////////////// Motherboard Tasks ///////////////////////////

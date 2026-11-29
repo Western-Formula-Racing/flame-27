@@ -18,6 +18,7 @@
 #include "logger.h"
 #include "sdcard.h"
 #include "usbmsc.h"
+#include "bms_adc.h"
 #include "build_info.h"
 
 __attribute__((used, section(".rodata.build_info")))
@@ -38,6 +39,8 @@ void app_main() {
   setPinState(PIN_RED_LED,true);
   ESP_LOGI(TAG, "SPI Setup...");
   SPI_Setup();
+  ESP_LOGI(TAG, "ADC Setup...");
+  initADC();
   ESP_LOGI(TAG, "I2C Setup...");
   setPinState(PIN_FAN_ENABLE,true);
   I2C_Setup();
@@ -57,10 +60,8 @@ void app_main() {
   ESP_LOGI(TAG, "Setup Complete!");
   setPinState(PIN_RED_LED,false);
   while (1) {
-    setPinState(PIN_AMS_OK,true);
     setPinState(PIN_GREEN_LED,true);
     vTaskDelay(pdMS_TO_TICKS(900));
-    setPinState(PIN_AMS_OK,false);
     setPinState(PIN_GREEN_LED,false);
     vTaskDelay(pdMS_TO_TICKS(100));
   }

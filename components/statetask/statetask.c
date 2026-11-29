@@ -29,7 +29,7 @@ void stateTask (void *pvParameters){
     switch(currentState){
       case(STATE_IDLE):
       // repeatedly check for safety loop close
-      if(stateData.gpioStates[GPIO_IMD] && stateData.gpioStates[GPIO_AMSOK] && stateData.gpioStates[GPIO_BSPD] && stateData.gpioStates[GPIO_LATCH] && stateData.gpioStates[GPIO_AIRN]){
+      if(stateData.gpioStates[GPIO_IMD] && stateData.gpioStates[GPIO_AMS] && stateData.gpioStates[GPIO_BSPD] && stateData.gpioStates[GPIO_LATCH] && stateData.gpioStates[GPIO_AIRN]){
         lastState = currentState;
         currentState = STATE_PRECHARGE;
         //keep track of precharge start time
@@ -41,7 +41,7 @@ void stateTask (void *pvParameters){
       if((xTaskGetTickCount() - prechargeStartTime) > PRECHARGE_TIMEOUT_MS){
         raiseError(ERR_PRECHARGE_TIMEOUT);
       }
-      if(!stateData.gpioStates[GPIO_IMD] || !stateData.gpioStates[GPIO_AMSOK] || !stateData.gpioStates[GPIO_BSPD] || !stateData.gpioStates[GPIO_LATCH] || !stateData.gpioStates[GPIO_AIRN]){
+      if(!stateData.gpioStates[GPIO_IMD] || !stateData.gpioStates[GPIO_AMS] || !stateData.gpioStates[GPIO_BSPD] || !stateData.gpioStates[GPIO_LATCH] || !stateData.gpioStates[GPIO_AIRN]){
         lastState = currentState;
         currentState = STATE_IDLE;
       }
