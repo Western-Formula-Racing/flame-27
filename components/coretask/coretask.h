@@ -4,13 +4,6 @@
 #include "ADBMS6830.h"
 #include "bms_types.h"
 
-typedef enum {
-  OW_IDLE = 0,
-  OW_START_ODD,
-  OW_START_EVEN,
-  OW_RESTORE_CONT,
-} owState_e;
-
 #ifdef __cplusplus
 extern "C" {
 #endif

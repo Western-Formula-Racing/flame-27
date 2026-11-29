@@ -8,8 +8,7 @@
 
 static const char* TAG = "coretask";
 TickType_t elapsed;
-static Data_t Data, localData;
-static SemaphoreHandle_t dataMutex = NULL;
+Data_t, localData;
 owState_e owState = OW_IDLE;
 uint16_t cyclesSinceFTTI = 0;
 
@@ -24,33 +23,7 @@ void getAllGpio(bool gpioStates[GPIO_MAX]){
   }
 }
 
-void stepOWCheck(){
-  // Every FTTI, complete a full set of safety checks:
-  cyclesSinceFTTI++;
-  if(cyclesSinceFTTI*CORETASK_PERIOD_MS > FTTI){
-    cyclesSinceFTTI = 0;
-    owState = OW_START_ODD;
-  }
-  switch(owState){
-    case OW_START_ODD:
-      // odd open-wire ADSV
-      ADBMSCommand(ADSV(0,0,1));
-      owState++;
-      break;
-    case OW_START_EVEN:
-      // even open-wire ADSV
-      ADBMSCommand(ADSV(0,0,2));
-      owState++;
-      break;
-    case OW_RESTORE_CONT:
-      // reset continuous ADSV
-      ADBMSCommand(ADSV(1,0,0));
-      owState = OW_IDLE;
-      break;
-    default:
-    break;
-  }
-}
+
 
 void coreTask (void *pvParameters){
 
@@ -60,29 +33,9 @@ void coreTask (void *pvParameters){
   uint8_t elapsed_idx = 0;
   uint8_t slowSlot = 0;
   // start ADCV continuous reading
-  ADBMSCommand(ADCV(1,1,0,0,0));
+  
   while(1){
     // Task Code
-    ////////////////////// ADBMS Tasks ///////////////////////////
-    // read all aux ADCs for thermistor readings
-    if(ADBMS_CONNECTED){
-      ADBMSCommand(ADAX(0,0,0));
-      if(owState != OW_IDLE){
-        stepOWCheck();
-      } else{
-        // every cycle
-        ADBMSReadFilteredVoltages(localData.ADBMS_filteredCellVoltages);
-        ADBMSReadStat(&localData.ADBMS_STAT);
-        //slow slot
-        switch(slowSlot){
-          case 1: ADBMSReadAux(localData.ADBMS_temps, localData.ADBMS_VMV, localData.ADBMS_moduleVoltage); break;
-          case 2: ADBMSReadVoltages(localData.ADBMS_cellVoltages); break;
-          case 3: ADBMSReadSVoltages(localData.ADBMS_sCellVoltages); break;
-          case 4: ADBMSGetBMSConfig(localData.ADBMS_config); break;
-        }
-        slowSlot = (slowSlot + 1) % 5;
-      }
-    }
     ////////////////////// Motherboard Tasks ///////////////////////////
     // read relay states
     getAllGpio(localData.gpioStates);

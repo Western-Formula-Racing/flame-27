@@ -63,6 +63,9 @@
 #define SD_SPI_FREQ_KHZ       10000
 #define USB_HOST_DETECT_MS    500
 
+// Task periods
+#define ADBMS_MEASURE_PERIOD_MS 10
+
 // Task Priorities
 #define PRIO_CORETASK   (configMAX_PRIORITIES - 1)
 #define PRIO_CANTASK    (configMAX_PRIORITIES - 2)

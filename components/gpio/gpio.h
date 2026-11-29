@@ -1,22 +1,4 @@
 #pragma once
-typedef enum{
-  GPIO_BSPD = 0,
-  GPIO_CHARGE,
-  GPIO_AMS,
-  GPIO_LATCH,
-  GPIO_HVACT,
-  GPIO_AIRN,
-  GPIO_IMD,
-  GPIO_DRDY,
-  GPIO_RTML,
-  GPIO_TSSI,
-  GPIO_AMSOK,
-  GPIO_PRECHOK,
-  GPIO_RED,
-  GPIO_GREEN,
-  GPIO_FANEN,
-  GPIO_MAX
-} gpioIndex_e;
 
 typedef enum {
   GPIO_DIR_IN,
