@@ -1,22 +1,5 @@
 #pragma once
-typedef enum{
-  GPIO_BSPD = 0,
-  GPIO_CHARGE,
-  GPIO_AMS,
-  GPIO_LATCH,
-  GPIO_HVACT,
-  GPIO_AIRN,
-  GPIO_IMD,
-  GPIO_DRDY,
-  GPIO_RTML,
-  GPIO_TSSI,
-  GPIO_AMSOK,
-  GPIO_PRECHOK,
-  GPIO_RED,
-  GPIO_GREEN,
-  GPIO_FANEN,
-  GPIO_MAX
-} gpioIndex_e;
+#include "bms_data.h"
 
 typedef enum {
   GPIO_DIR_IN,
@@ -45,6 +28,10 @@ bool readModeSelect(void);
 // @returns true on success, false on failed read.
 bool getPinState(uint8_t pin, bool* status);
 
+//gets state of every pin in gpioInfo
+// @param pinStates array for output of all pin states, indexed by gpioIndex_e. Must be size GPIO_MAX
+// @returns true on success, false on failed read.
+bool getAllPinStates(bool pinStates[GPIO_MAX]);
 // sets the state of a digital IO pin
 // @param pin pint to set state of
 // @param new_status boolean pin status

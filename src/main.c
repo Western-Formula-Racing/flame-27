@@ -9,7 +9,8 @@
 #include "spi.h"
 #include "can.h"
 #include "bms_errors.h"
-#include "coretask.h"
+#include "bms_data.h"
+#include "bms_measure.h"
 #include "statetask.h"
 #include "ADBMS6830.h"
 #include "LP5012.h"
@@ -30,7 +31,8 @@ void app_main() {
   ESP_LOGI(TAG, "FLAME-27 BMS Firmware Starting...");
   ESP_LOGI(TAG, "Build-id: %s",BUILD_ID);
   esp_log_level_set("Main", ESP_LOG_DEBUG);
-  esp_log_level_set("coretask", ESP_LOG_DEBUG);
+  esp_log_level_set("adbms_measure", ESP_LOG_DEBUG);
+  esp_log_level_set("gpio_measure", ESP_LOG_DEBUG);
   esp_log_level_set("ADBMS6830", ESP_LOG_DEBUG);
 
   // Hardware Initialization
@@ -49,8 +51,12 @@ void app_main() {
   if(ADBMS_CONNECTED) ADBMSInit();
   // errors must exist before any task raises or reads them
   initErrors();
-  // start measurement task
-  startCoreTask();
+  // data mutexes must exist before any task reads or writes data
+  initData();
+  // start measurement tasks
+  if(!startMeasureTasks()){
+    ESP_LOGE(TAG, "Failed to start measurement tasks");
+  }
   // start State task
   startStateTask();
   // start CAN

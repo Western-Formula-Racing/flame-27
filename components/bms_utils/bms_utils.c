@@ -1,12 +1,11 @@
 #include <math.h>
 #include "bms_utils.h"
-#include "bms_types.h"
-#include "coretask.h"
+#include "bms_data.h"
 
 
 float getPackVoltage(){
-  Data_t utilData;
-  if(!copyMeasureData(&utilData,pdMS_TO_TICKS(10))){
+  ADBMSData_t utilData;
+  if(!readADBMSData(&utilData,pdMS_TO_TICKS(10))){
     return 0;
   }
   float sum = 0;
@@ -19,8 +18,8 @@ float getPackVoltage(){
 }
 
 bool getMinMaxCellVoltage(float* minV, float* maxV){
-  Data_t utilData;
-  if(!minV || !maxV || !copyMeasureData(&utilData,pdMS_TO_TICKS(10))){
+  ADBMSData_t utilData;
+  if(!minV || !maxV || !readADBMSData(&utilData,pdMS_TO_TICKS(10))){
     return false;
   }
   float lo = utilData.ADBMS_cellVoltages[0][0];
@@ -38,8 +37,8 @@ bool getMinMaxCellVoltage(float* minV, float* maxV){
 }
 
 bool getMinMaxTemp(float* minT, float* maxT){
-  Data_t utilData;
-  if(!minT || !maxT || !copyMeasureData(&utilData,pdMS_TO_TICKS(10))){
+  ADBMSData_t utilData;
+  if(!minT || !maxT || !readADBMSData(&utilData,pdMS_TO_TICKS(10))){
     return false;
   }
   float lo = 0, hi = 0;

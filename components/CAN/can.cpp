@@ -4,13 +4,15 @@
 #include "config.h"
 #include "esp_log.h"
 #include "can/WFRCanModule.hpp"
-#include "coretask.h"
+#include "bms_data.h"
 #include "bms_utils.h"
 #include "statetask.h"
 
 CanStack gCanStack;
 static const char* TAG = "can";
-static Data_t canData;
+static ADBMSData_t canAdbmsData;
+static GPIOData_t canGpioData;
+//static ADCData_t canAdcData;
 
 void canRxTask(void* pvParameters){
   while(true){
@@ -34,7 +36,7 @@ static void sendMsg(const T& msg){
 
 // cell voltage for module index m, cell index c (0 based); 0 if the cell isn't populated
 static inline float cv(int m, int c){
-  return (c < CELLS_PER_MODULE) ? canData.ADBMS_cellVoltages[m][c] : 0.0f;
+  return (c < CELLS_PER_MODULE) ? canAdbmsData.ADBMS_cellVoltages[m][c] : 0.0f;
 }
 
 // Pack and send one module's voltage messages (V1..V7, 4 cells each, V7 has 2).
@@ -65,7 +67,7 @@ static inline float cv(int m, int c){
 
 // thermistor temp for module index m, thermistor index t (0 based); 0 if not populated
 static inline float tv(int m, int t){
-  return (t < THERMISTORS_PER_MODULE) ? canData.ADBMS_temps[m][t] : 0.0f;
+  return (t < THERMISTORS_PER_MODULE) ? canAdbmsData.ADBMS_temps[m][t] : 0.0f;
 }
 
 // Pack and send one module's temperature messages (T1..T5, 4 thermistors each).
@@ -126,7 +128,7 @@ static void sendModuleVoltages(){
 }
 
 static void sendPackStatus(){
-  const bool* g = canData.gpioStates;
+  const bool* g = canGpioData.gpioStates;
   MOBOPackStatusMessage status;
   status.gPIOBSPD    = g[GPIO_BSPD];
   status.gPIOCHARGE  = g[GPIO_CHARGE];
@@ -167,7 +169,7 @@ void canTxTask(void* pvParameters){
 
     if (count%10 == 0){
       // every 100ms
-      if(copyMeasureData(&canData,pdMS_TO_TICKS(5))){
+      if(readADBMSData(&canAdbmsData,pdMS_TO_TICKS(5)) && readGPIOData(&canGpioData,pdMS_TO_TICKS(5))){
         sendModuleVoltages();
         sendModuleTemps();
         sendPackStatus();

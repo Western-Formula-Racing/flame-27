@@ -33,7 +33,7 @@ void clearAllErrors(void){
   xSemaphoreGive(errorMutex);
 }
 
-void ADBMSErrorCheck(const Data_t* data){
+void ADBMSErrorCheck(const ADBMSData_t* data){
   // go through all possible errors, trigger the right flags, add relevant info to the "description"
   if(!data || !(errorMutex && xSemaphoreTake(errorMutex, pdMS_TO_TICKS(5)) == pdTRUE)) return;
   errors_t* errors = &Errors;

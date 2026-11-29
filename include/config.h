@@ -4,10 +4,11 @@
 #define ADBMS_CONNECTED 0
 
 #define FTTI 500 // Fault Tolerant Time Interval in milliseconds
-#define CORETASK_PERIOD_MS 10
 #define BALANCE_THRESHOLD_V 0.01f // Voltage threshold for balancing, in volts
 #define UNDERVOLT_THRESHOLD 2.7
 #define OVERVOLT_THRESHOLD 4.2
+
+#define GPIO_DEBOUNCE_COUNT 5 // cycles for a gpio read to be valid
 
 // A thermistor reading above this (or NaN) is treated as an open connection: the divider pulls the
 // aux input up toward the reference. Same units as ADBMS_temps, which is currently still raw volts
@@ -63,8 +64,14 @@
 #define SD_SPI_FREQ_KHZ       10000
 #define USB_HOST_DETECT_MS    500
 
+// Task periods
+#define ADBMS_MEASURE_PERIOD_MS 10
+#define GPIO_MEASURE_PERIOD_MS  10
+
 // Task Priorities
-#define PRIO_CORETASK   (configMAX_PRIORITIES - 1)
-#define PRIO_CANTASK    (configMAX_PRIORITIES - 2)
-#define PRIO_STATETASK  (configMAX_PRIORITIES - 3)
-#define PRIO_LOGTASK    (configMAX_PRIORITIES - 4)
+#define PRIO_ADBMS_MEASURE  (configMAX_PRIORITIES - 1)
+#define PRIO_GPIO_MEASURE   (configMAX_PRIORITIES - 1)
+#define PRIO_STATETASK      (configMAX_PRIORITIES - 1)
+#define PRIO_CANTASK        (configMAX_PRIORITIES - 2)
+#define PRIO_ADC_MEASURE    (configMAX_PRIORITIES - 3)
+#define PRIO_LOGTASK        (configMAX_PRIORITIES - 4)

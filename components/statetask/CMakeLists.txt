@@ -1,4 +1,4 @@
 idf_component_register( SRCS "statetask.c"
                         INCLUDE_DIRS "." "../../include"
-                        REQUIRES coretask bms_errors bms_utils
+                        REQUIRES bms_data bms_errors bms_utils gpio
 )

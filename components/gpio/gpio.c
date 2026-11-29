@@ -113,3 +113,15 @@ bool setPinState(uint8_t pin, bool new_status){
     return false;
   }
 }
+
+bool getAllPinStates(bool pinStates[GPIO_MAX]){
+  if(xSemaphoreTake(gpioMutex,pdMS_TO_TICKS(1))){
+    for(int i=0;i<GPIO_MAX;i++){
+      pinStates[i] = (bool)gpio_get_level(gpioInfo[i].pin);
+    }
+    xSemaphoreGive(gpioMutex);
+    return true;
+  } else{
+    return false;
+  }
+}

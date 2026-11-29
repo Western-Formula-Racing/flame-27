@@ -1,25 +1,34 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "statetask.h"
-#include "coretask.h"
+#include "bms_data.h"
 #include "bms_errors.h"
 #include "bms_utils.h"
+#include "gpio.h"
 #include "esp_log.h"
 
 static state_e currentState;
 static state_e lastState;
-static Data_t stateData;
+static ADBMSData_t adbmsData;
+static GPIOData_t gpioData;
 static errors_t stateErrors;
 
 void stateTask (void *pvParameters){
   currentState = STATE_IDLE;
   lastState = STATE_IDLE;
   TickType_t prechargeStartTime = 0;
+  bool haveADBMSData = false;
   while(1){
-    // copy data from coretask
-    copyMeasureData(&stateData,pdMS_TO_TICKS(50));
-    // perform error check on state data
-    ADBMSErrorCheck(&stateData);
+    // copy data. A failed read leaves the previous copy in place
+    if(readADBMSData(&adbmsData,pdMS_TO_TICKS(50))){
+      haveADBMSData = true;
+    }
+    // all pins read false (safety loop open) until the first successful read
+    readGPIOData(&gpioData,pdMS_TO_TICKS(50));
+    // perform error check on measured data
+    if(haveADBMSData){
+      ADBMSErrorCheck(&adbmsData);
+    }
     getErrors(&stateErrors);
     if(stateErrors.flags>0 && currentState != STATE_FAULT){
       lastState = currentState;
@@ -28,8 +37,8 @@ void stateTask (void *pvParameters){
 
     switch(currentState){
       case(STATE_IDLE):
-      // repeatedly check for safety loop close
-      if(stateData.gpioStates[GPIO_IMD] && stateData.gpioStates[GPIO_AMS] && stateData.gpioStates[GPIO_BSPD] && stateData.gpioStates[GPIO_LATCH] && stateData.gpioStates[GPIO_AIRN]){
+      // repeatedly check for safety loop close. Never precharge without cell data to check
+      if(haveADBMSData && gpioData.gpioStates[GPIO_IMD] && gpioData.gpioStates[GPIO_AMS] && gpioData.gpioStates[GPIO_BSPD] && gpioData.gpioStates[GPIO_LATCH] && gpioData.gpioStates[GPIO_AIRN]){
         lastState = currentState;
         currentState = STATE_PRECHARGE;
         //keep track of precharge start time
@@ -41,7 +50,7 @@ void stateTask (void *pvParameters){
       if((xTaskGetTickCount() - prechargeStartTime) > PRECHARGE_TIMEOUT_MS){
         raiseError(ERR_PRECHARGE_TIMEOUT);
       }
-      if(!stateData.gpioStates[GPIO_IMD] || !stateData.gpioStates[GPIO_AMS] || !stateData.gpioStates[GPIO_BSPD] || !stateData.gpioStates[GPIO_LATCH] || !stateData.gpioStates[GPIO_AIRN]){
+      if(!gpioData.gpioStates[GPIO_IMD] || !gpioData.gpioStates[GPIO_AMS] || !gpioData.gpioStates[GPIO_BSPD] || !gpioData.gpioStates[GPIO_LATCH] || !gpioData.gpioStates[GPIO_AIRN]){
         lastState = currentState;
         currentState = STATE_IDLE;
       }
@@ -55,7 +64,7 @@ void stateTask (void *pvParameters){
       break;
       case(STATE_HV_ACTIVE):
       // if charge switch is active (connected to gnd), go into charge mode
-      if(stateData.gpioStates[GPIO_CHARGE] == false){
+      if(gpioData.gpioStates[GPIO_CHARGE] == false){
         lastState = currentState;
         currentState = STATE_HV_ACTIVE;
       }
@@ -86,7 +95,7 @@ void startStateTask(){
     "stateTask",
     4096,
     NULL,
-    PRIO_CORETASK,
+    PRIO_STATETASK,
     NULL,
     1
   );
